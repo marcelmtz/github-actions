@@ -64,8 +64,8 @@ jobs:
     # e2e.yaml, not whatever is on main.
     uses: ./.github/workflows/e2e.yaml
     with:
-      magento_version: ${{ inputs.magento_version || 'mage-os/project-community-edition:4.0.0' }}
-      magento_repository: ${{ inputs.magento_repository || 'https://repo.mage-os.org/' }}
+      magento_version: ${{ inputs.magento_version || 'mage-os/project-community-edition:4.1.0-rc2' }}
+      magento_repository: ${{ inputs.magento_repository || 'https://preview-repo.mage-os.org/' }}
       php_version: ${{ inputs.php_version || '8.4' }}
       test_command: ${{ inputs.test_command || 'npx playwright test' }}
       # The suite is this branch's too. The input defaults to
