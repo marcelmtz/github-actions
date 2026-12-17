@@ -13,10 +13,19 @@ import { admin } from './support';
  * own conversion layer between what it is sent and what is saved:
  * Magento_SalesRule's Converter\ToModel. Mage-OS 4.2.0 fixed one such
  * conversion (mageos-magento2#500): the free shipping constants
- * RuleInterface defines, like FREE_WITH_MATCHING_ITEMS, were accepted with an
+ * RuleInterface defines, like MATCHING_ITEMS_ONLY, were accepted with an
  * HTTP 200 and saved as "no free shipping". So this rule asks for free
  * shipping by its constant, checks what was stored, and then checks the cart
  * actually ships for free -- which is what a merchant would have noticed.
+ *
+ * MATCHING_ITEMS_ONLY rather than FREE_WITH_MATCHING_ITEMS, and that is
+ * measured, not preferred. The latter frees the shipment as a whole: it sets
+ * the address's free_shipping flag and leaves the items' alone. Flat Rate
+ * counts free items and nothing else -- upstream removed its address check on
+ * purpose in MAGETWO-63844 -- so on a stock store, where the Free Shipping
+ * carrier that does read the address flag is disabled, a whole-shipment rule
+ * leaves Flat Rate at full price. Probed on 4.2.0: whole-shipment, address
+ * flag 1, items false, Flat Rate $5; matching items, items true, $0.
  *
  * It lives with the admin specs because it needs the admin's credentials, and
  * the admin project is the one a storefront-only run of this suite skips. The
@@ -91,7 +100,7 @@ test.describe('Coupons', () => {
                         discount_amount: discountPercent,
                         // The constant, not the number it is stored as. Before
                         // #500 this saved as 0.
-                        simple_free_shipping: 'FREE_WITH_MATCHING_ITEMS',
+                        simple_free_shipping: 'MATCHING_ITEMS_ONLY',
                         stop_rules_processing: false,
                     },
                 },
@@ -101,13 +110,13 @@ test.describe('Coupons', () => {
 
             // What was stored, read back the way an integration would. The
             // API answered 200 before the fix too, so the answer to the POST
-            // proves nothing; 2 is OfflineShipping's FREE_SHIPPING_ADDRESS.
+            // proves nothing; 1 is OfflineShipping's FREE_SHIPPING_ITEM.
             const stored = await request.get(`/rest/V1/salesRules/${ruleId}`, { headers });
             expect(stored.status()).toBe(200);
             expect(
                 String((await stored.json()).simple_free_shipping),
-                'FREE_WITH_MATCHING_ITEMS should be stored as free shipping for the whole shipment (2)',
-            ).toBe('2');
+                'MATCHING_ITEMS_ONLY should be stored as free shipping for matching items (1)',
+            ).toBe('1');
 
             const coupon = await request.post('/rest/V1/coupons', {
                 headers,
