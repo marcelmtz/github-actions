@@ -19,6 +19,7 @@ every change to it and runs this suite against the result.
 | `storefront/product-page.spec.ts` | yes | the product page's own details, and a cart whose arithmetic adds up |
 | `storefront/customer-account.spec.ts` | no | register -> signed in -> sign out -> sign in, and a refused credential |
 | `storefront/search.spec.ts` | yes | a sku read off a product page is found by full-text search, and an absent term is not |
+| `storefront/category-browsing.spec.ts` | yes | the price filter narrows a category and its count holds, name sort reverses, page two repeats nothing from page one, category and product urls are rewrites that resolve without a redirect |
 | `admin/login.spec.ts` | no | the admin sign-in form refuses a bad credential and accepts a good one |
 | `admin/product-grid.spec.ts` | yes | the product grid renders through Magento_Ui and filters server-side |
 | `admin/create-product.spec.ts` | no | admin form -> EAV save -> url rewrite -> indexers -> storefront -> quote |
@@ -26,6 +27,7 @@ every change to it and runs this suite against the result.
 | `admin/create-customer.spec.ts` | no | customer form -> save -> read-back -> the storefront refuses the address twice |
 | `admin/create-order.spec.ts` | yes | create-order form -> quote -> shipping rate -> payment -> order -> order grid -> invoice -> shipment -> credit memo -> all three document grids |
 | `admin/menu-navigation.spec.ts` | no | the admin's own rendered link reaches the product grid, secret key or not |
+| `admin/coupon.spec.ts` | yes | REST: a cart rule asking for free shipping by its constant (MATCHING_ITEMS_ONLY) is stored as free shipping (mageos-magento2#500) -> its coupon takes 10% and the shipping off the cart -> an unissued code is refused -> checkout and the order keep both |
 
 Each area owns a directory, and the Playwright project of the same name
 matches it:
