@@ -54,6 +54,35 @@ async function listedTotal(page: Page): Promise<number> {
     return Number.parseInt((await numbers.last().innerText()).trim(), 10);
 }
 
+/**
+ * Waits until both toolbars are driven by productListToolbarForm.
+ *
+ * The view-mode link, the limiter and the sort direction do nothing on their
+ * own: the link is href="#", the selects are bare. The widget that turns a
+ * change into a navigation arrives through data-mage-init after requirejs has
+ * loaded it. Measured in CI: a limiter changed 200ms after the list view
+ * loaded was ignored outright -- no request, no error, the url unchanged --
+ * which reads as a broken toolbar when it is a test racing the page. A
+ * shopper is never that fast.
+ */
+async function toolbarReady(page: Page): Promise<void> {
+    await page.waitForFunction(
+        () => {
+            const amd = (window as unknown as { require?: { defined?: (id: string) => boolean; (id: string): unknown } })
+                .require;
+            if (!amd?.defined?.('jquery')) return false;
+            const $ = amd('jquery') as (el: Element) => { data: (key: string) => unknown };
+            const toolbars = Array.from(document.querySelectorAll('.toolbar.toolbar-products'));
+            return (
+                toolbars.length > 0 &&
+                toolbars.every((el) => Boolean($(el).data('mage-productListToolbarForm') ?? $(el).data('mageProductListToolbarForm')))
+            );
+        },
+        undefined,
+        { timeout: 20_000 },
+    );
+}
+
 /** The names of the products on the current page of the listing, in order. */
 async function listedNames(page: Page): Promise<string[]> {
     const links = page.locator(luma.productList).locator(luma.productItemLink);
@@ -187,6 +216,7 @@ test.describe('Category browsing', () => {
         });
 
         await test.step('the direction switch reverses it', async () => {
+            await toolbarReady(page);
             await page.locator(luma.sorterDirection).click();
 
             await expect(page).toHaveURL(/[?&]product_list_dir=desc/);
@@ -210,8 +240,10 @@ test.describe('Category browsing', () => {
             // query string: they are a JS widget (productListToolbarForm)
             // that builds the url, and a release that breaks it leaves a
             // category stuck on its first view with no error anywhere.
+            await toolbarReady(page);
             await page.locator(luma.modeList).click();
             await expect(page).toHaveURL(/[?&]product_list_mode=list/);
+            await toolbarReady(page);
 
             // 5 is the smallest of the list view's stock page sizes
             // (catalog/frontend/list_per_page_values).
