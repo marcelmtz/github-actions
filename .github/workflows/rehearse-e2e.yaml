@@ -64,15 +64,17 @@ jobs:
     # e2e.yaml, not whatever is on main.
     uses: ./.github/workflows/e2e.yaml
     with:
-      magento_version: ${{ inputs.magento_version || 'mage-os/project-community-edition:4.1.0-rc2' }}
-      magento_repository: ${{ inputs.magento_repository || 'https://preview-repo.mage-os.org/' }}
+      magento_version: ${{ inputs.magento_version || 'mage-os/project-community-edition:4.2.0' }}
+      magento_repository: ${{ inputs.magento_repository || 'https://repo.mage-os.org/' }}
       php_version: ${{ inputs.php_version || '8.4' }}
       test_command: ${{ inputs.test_command || 'npx playwright test' }}
       # The suite is this branch's too. The input defaults to
       # mage-os/github-actions@main, and a rehearsal that runs the specs on
       # main says nothing about the ones being reviewed.
-      suite_repository: ${{ github.repository }}
-      suite_ref: ${{ github.ref_name }}
+      suite_repository: mage-os-lab/e2e-tests
+      suite_ref: v0.1.0
+      test_directory: "."
+      fixture_profile: "fixtures/mageos-e2e.xml"
       # Named per run, so several rehearsals in a row do not overwrite each
       # other's evidence.
       artifact_name: "rehearsal-${{ github.run_id }}"
