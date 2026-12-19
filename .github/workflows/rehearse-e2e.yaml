@@ -72,7 +72,7 @@ jobs:
       # mage-os/github-actions@main, and a rehearsal that runs the specs on
       # main says nothing about the ones being reviewed.
       suite_repository: mage-os-lab/e2e-tests
-      suite_ref: v0.1.0
+      suite_ref: 68201db6f456f910a894ef4c10143e6b3dd9290d # refactor/checkout-layers
       test_directory: "."
       fixture_profile: "fixtures/mageos-e2e.xml"
       # Named per run, so several rehearsals in a row do not overwrite each
